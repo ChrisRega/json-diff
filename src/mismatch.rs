@@ -33,7 +33,7 @@ impl Mismatch {
             && self.right_only == DiffTreeNode::Null
     }
 
-    pub fn all_diffs(&self) -> Vec<(DiffType, DiffEntry)> {
+    pub fn all_diffs(&self) -> Vec<(DiffType, DiffEntry<'_>)> {
         let both = self
             .unequal_values
             .get_diffs()
