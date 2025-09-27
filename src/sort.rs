@@ -27,7 +27,7 @@ pub(crate) fn preprocess_array<'a>(
     sort_arrays: bool,
     a: &'a Vec<Value>,
     ignore_keys: &[Regex],
-) -> Cow<'a, Vec<Value>> {
+) -> Cow<'a, [Value]> {
     if sort_arrays || !ignore_keys.is_empty() {
         let mut owned = a.to_owned();
         owned.sort_by(|a, b| compare_values(a, b, ignore_keys));

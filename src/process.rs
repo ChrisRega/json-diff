@@ -1,15 +1,15 @@
 use std::collections::HashMap;
 use std::collections::HashSet;
 
-use diffs::{Diff, myers, Replace};
+use diffs::{myers, Diff, Replace};
 use regex::Regex;
 use serde_json::Map;
 use serde_json::Value;
 
+use crate::sort::preprocess_array;
 use crate::DiffTreeNode;
 use crate::Mismatch;
 use crate::Result;
-use crate::sort::preprocess_array;
 
 /// Compares two string slices containing serialized json with each other, returns an error or a [`Mismatch`] structure holding all differences.
 /// Internally this calls into [`compare_serde_values`] after deserializing the string slices into [`serde_json::Value`].
@@ -165,16 +165,7 @@ fn process_arrays(
         &mut deleted,
         &mut inserted,
     ));
-    myers::diff(
-        &mut diff,
-        a.as_slice(),
-        0,
-        a.len(),
-        b.as_slice(),
-        0,
-        b.len(),
-    )
-    .unwrap();
+    myers::diff(&mut diff, &*a, 0, a.len(), &*b, 0, b.len()).unwrap();
 
     fn extract_one_sided_values(v: Vec<(usize, usize)>, vals: &[Value]) -> Vec<(usize, &Value)> {
         v.into_iter()
@@ -182,8 +173,8 @@ fn process_arrays(
             .collect::<Vec<(usize, &Value)>>()
     }
 
-    let left_only_values: Vec<_> = extract_one_sided_values(deleted, a.as_slice());
-    let right_only_values: Vec<_> = extract_one_sided_values(inserted, b.as_slice());
+    let left_only_values: Vec<_> = extract_one_sided_values(deleted, &a);
+    let right_only_values: Vec<_> = extract_one_sided_values(inserted, &b);
 
     let mut left_only_nodes = values_to_node(left_only_values);
     let mut right_only_nodes = values_to_node(right_only_values);
